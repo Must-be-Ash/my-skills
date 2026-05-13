@@ -126,7 +126,7 @@ for path, outlet in feeds.items():
 **Supplement A: Exa API (run if EXA_API_KEY is set):**
 
 ```bash
-EXA_KEY=$(grep "^EXA_API_KEY" ~/.config/headlines/.env ~/.config/last30days-crypto/.env 2>/dev/null | head -1 | cut -d'=' -f2)
+EXA_KEY=$(grep "^EXA_API_KEY" ~/.config/headlines/.env 2>/dev/null | cut -d'=' -f2)
 TODAY=$(python3 -c "from datetime import date, timedelta; print((date.today() - timedelta(days=2)).isoformat())")
 FOCUS_QUERY="${FOCUS:-world news}"
 

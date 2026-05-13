@@ -10,15 +10,13 @@ metadata:
     emoji: "🔧"
     requires:
       env:
-        - AUTH_TOKEN
-        - CT0
+        - EXA_API_KEY
     optionalEnv:
       - XAI_API_KEY
-      - EXA_API_KEY
       - BRAVE_API_KEY
       - SERPER_API_KEY
       - GITHUB_TOKEN
-    primaryEnv: AUTH_TOKEN
+    primaryEnv: EXA_API_KEY
     homepage: https://github.com/Must-be-Ash/my-skills
     repository: https://github.com/Must-be-Ash/my-skills
     author: Must-be-Ash
@@ -46,7 +44,7 @@ Twitter/X-first discovery of concrete installable things: open-source repos, MCP
 
 **Handle `--clear`:** write `[]` to `~/.local/share/tools-pulse/seen-log.json`, confirm "Seen-log cleared.", stop.
 
-**First-run:** check `~/.config/tools-pulse/setup-complete`. If missing: check keys in `~/.config/tools-pulse/.env` (or `~/.config/last30days-crypto/.env` if already configured there), then `mkdir -p ~/.config/tools-pulse && touch ~/.config/tools-pulse/setup-complete`. No status messages on repeat runs.
+**First-run:** check `~/.config/tools-pulse/setup-complete`. If missing: check keys in `~/.config/tools-pulse/.env` (or create `~/.config/tools-pulse/.env` with your keys), then `mkdir -p ~/.config/tools-pulse && touch ~/.config/tools-pulse/setup-complete`. No status messages on repeat runs.
 
 ---
 
@@ -79,7 +77,7 @@ Run all in parallel where possible.
 ### SOURCE 1: Twitter/X via xAI Responses API (PRIMARY)
 
 ```bash
-XAI_KEY=$(grep "^XAI_API_KEY" ~/.config/tools-pulse/.env ~/.config/last30days-crypto/.env 2>/dev/null | head -1 | cut -d'=' -f2)
+XAI_KEY=$(grep "^XAI_API_KEY" ~/.config/tools-pulse/.env 2>/dev/null | cut -d'=' -f2)
 
 if [ -n "$XAI_KEY" ]; then
   curl -s https://api.x.ai/v1/responses \
@@ -155,7 +153,7 @@ wait
 ### SOURCE 4: Exa Neural Search (HIGH weight — supplement)
 
 ```bash
-EXA_KEY=$(grep "^EXA_API_KEY" ~/.config/tools-pulse/.env ~/.config/last30days-crypto/.env 2>/dev/null | head -1 | cut -d'=' -f2)
+EXA_KEY=$(grep "^EXA_API_KEY" ~/.config/tools-pulse/.env 2>/dev/null | cut -d'=' -f2)
 START_DATE=$(python3 -c "from datetime import date, timedelta; print((date.today() - timedelta(days=21)).isoformat())")
 
 if [ -n "$EXA_KEY" ]; then

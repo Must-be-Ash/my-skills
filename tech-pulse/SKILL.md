@@ -10,14 +10,12 @@ metadata:
     emoji: "📡"
     requires:
       env:
-        - AUTH_TOKEN
-        - CT0
+        - EXA_API_KEY
     optionalEnv:
       - XAI_API_KEY
-      - EXA_API_KEY
       - BRAVE_API_KEY
       - SERPER_API_KEY
-    primaryEnv: AUTH_TOKEN
+    primaryEnv: EXA_API_KEY
     homepage: https://github.com/Must-be-Ash/my-skills
     repository: https://github.com/Must-be-Ash/my-skills
     author: Must-be-Ash
@@ -46,7 +44,7 @@ Twitter/X-first intelligence briefing for builders. Surfaces signals about where
 
 **Handle `--clear`:** write `[]` to `~/.local/share/tech-pulse/seen-log.json`, confirm, stop.
 
-**First-run:** check `~/.config/tech-pulse/setup-complete`. If missing: check keys in `~/.config/last30days-crypto/.env` silently, then `mkdir -p ~/.config/tech-pulse && touch ~/.config/tech-pulse/setup-complete`. No status messages on repeat runs.
+**First-run:** check `~/.config/tech-pulse/setup-complete`. If missing: `mkdir -p ~/.config/tech-pulse && touch ~/.config/tech-pulse/setup-complete`. No status messages on repeat runs.
 
 ---
 
@@ -75,7 +73,7 @@ Remove entries older than 14 days. Store active IDs as ACTIVE_SEEN.
 ### SOURCE 1: Twitter/X via xAI Responses API (PRIMARY)
 
 ```bash
-XAI_KEY=$(grep "^XAI_API_KEY" ~/.config/tech-pulse/.env ~/.config/last30days-crypto/.env 2>/dev/null | head -1 | cut -d'=' -f2)
+XAI_KEY=$(grep "^XAI_API_KEY" ~/.config/tech-pulse/.env 2>/dev/null | cut -d'=' -f2)
 
 if [ -n "$XAI_KEY" ]; then
   curl -s https://api.x.ai/v1/responses \
@@ -119,7 +117,7 @@ fi
 ### SOURCE 2: Exa Neural Search (PRIMARY for articles/news)
 
 ```bash
-EXA_KEY=$(grep "^EXA_API_KEY" ~/.config/tech-pulse/.env ~/.config/last30days-crypto/.env 2>/dev/null | head -1 | cut -d'=' -f2)
+EXA_KEY=$(grep "^EXA_API_KEY" ~/.config/tech-pulse/.env 2>/dev/null | cut -d'=' -f2)
 START_DATE=$(python3 -c "from datetime import date, timedelta; print((date.today() - timedelta(days=21)).isoformat())")
 
 if [ -n "$EXA_KEY" ]; then

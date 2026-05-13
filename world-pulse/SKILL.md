@@ -19,12 +19,17 @@ metadata:
     tags:
       - news
       - global
+      - international
+      - world
       - science
       - health
       - space
       - economy
+      - reuters
+      - bbc
+      - nyt
+      - ft
       - audio
-      - elevenlabs
 ---
 
 # /world-pulse v3.0.0 — Science, Health, Space & What You Can't Miss
@@ -89,7 +94,7 @@ Run all sources in parallel (background jobs where possible).
 ### SOURCE 1: Exa Neural Search (PRIMARY — broadest, best date filtering)
 
 ```bash
-EXA_KEY=$(grep "^EXA_API_KEY" ~/.config/world-pulse/.env ~/.config/last30days-crypto/.env 2>/dev/null | head -1 | cut -d'=' -f2)
+EXA_KEY=$(grep "^EXA_API_KEY" ~/.config/world-pulse/.env 2>/dev/null | cut -d'=' -f2)
 START_DATE=$(python3 -c "from datetime import date, timedelta; print((date.today() - timedelta(days=1)).isoformat())")
 
 if [ -n "$EXA_KEY" ]; then
