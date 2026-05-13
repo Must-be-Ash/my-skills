@@ -11,10 +11,7 @@ metadata:
     requires:
       env:
         - EXA_API_KEY
-    optionalEnv:
-      - XAI_API_KEY
-      - BRAVE_API_KEY
-      - SERPER_API_KEY
+        - XAI_API_KEY
     primaryEnv: EXA_API_KEY
     homepage: https://github.com/Must-be-Ash/my-skills
     repository: https://github.com/Must-be-Ash/my-skills

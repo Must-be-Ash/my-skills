@@ -9,9 +9,8 @@ metadata:
   openclaw:
     emoji: "🌍"
     requires:
-      env: []
-    optionalEnv:
-      - EXA_API_KEY
+      env:
+        - EXA_API_KEY
     primaryEnv: EXA_API_KEY
     homepage: https://github.com/Must-be-Ash/my-skills
     repository: https://github.com/Must-be-Ash/my-skills
