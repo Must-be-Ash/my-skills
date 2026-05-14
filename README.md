@@ -7,8 +7,8 @@ Claude Code skills by [@Must-be-Ash](https://github.com/Must-be-Ash).
 | Skill | Command | What it does | Required keys |
 |---|---|---|---|
 | 🔧 **tools-pulse** | `/tools-pulse` | New open-source tools, MCPs, Claude Code skills ⭐, CLIs, GitHub repos | `EXA_API_KEY` + `XAI_API_KEY` |
-| 📡 **tech-pulse** | `/tech-pulse` | Weekly builder Zeitgeist — trending tools, YC launches, funding. Audio briefing. | `EXA_API_KEY` + `XAI_API_KEY` |
-| 🌍 **world-pulse** | `/world-pulse` | Science, space, health breakthroughs + economy. No politics. Audio briefing. | `EXA_API_KEY` |
+| 📡 **tech-pulse** | `/tech-pulse` | Weekly builder Zeitgeist — trending tools, YC launches, funding. Audio briefing. | `EXA_API_KEY` + `XAI_API_KEY` + `ELEVENLABS_API_KEY` |
+| 🌍 **world-pulse** | `/world-pulse` | Science, space, health breakthroughs + economy. No politics. Audio briefing. | `EXA_API_KEY` + `ELEVENLABS_API_KEY` |
 | 📰 **headlines** | `/headlines` | Global TV-style news from BBC, Reuters, FT, NYT, AP. Free, no keys needed. | None |
 
 ## Install
@@ -36,11 +36,12 @@ Restart Claude Code to pick up the new skills.
 
 ### tools-pulse + tech-pulse
 
-Create `~/.config/tools-pulse/.env` (and `~/.config/tech-pulse/.env`):
+Create `~/.config/tools-pulse/.env` and `~/.config/tech-pulse/.env`:
 
 ```bash
-XAI_API_KEY=xxx   # From console.x.ai — powers Twitter/X search
-EXA_API_KEY=xxx   # From exa.ai — 1,000 free searches/month
+XAI_API_KEY=xxx          # From console.x.ai — powers Twitter/X search
+EXA_API_KEY=xxx          # From exa.ai — 1,000 free searches/month
+ELEVENLABS_API_KEY=xxx   # From elevenlabs.io — audio narration (tech-pulse only)
 ```
 
 ### world-pulse
@@ -48,10 +49,9 @@ EXA_API_KEY=xxx   # From exa.ai — 1,000 free searches/month
 Create `~/.config/world-pulse/.env`:
 
 ```bash
-EXA_API_KEY=xxx   # From exa.ai — 1,000 free searches/month
+EXA_API_KEY=xxx          # From exa.ai — 1,000 free searches/month
+ELEVENLABS_API_KEY=xxx   # From elevenlabs.io — audio narration
 ```
-
-`world-pulse` audio uses ElevenLabs (~$0.026/run via agentcash wallet). Falls back to macOS `say` (free) if no wallet balance.
 
 ### headlines
 

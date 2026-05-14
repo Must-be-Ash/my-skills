@@ -3,7 +3,7 @@ name: world-pulse
 version: "3.0.0"
 description: "Science, space, health breakthroughs + high-impact economy/business + major disasters you can't afford to miss — from Reuters, BBC, CNN, NYT, FT, Economist, AP. No politics, no conflict, no diplomacy. TV Anchorman-style audio saved to ~/Downloads/."
 argument-hint: 'world-pulse, world-pulse science, world-pulse health, world-pulse space'
-allowed-tools: WebSearch, Bash, Read, Write, mcp__agentcash__fetch, mcp__agentcash__get_balance
+allowed-tools: WebSearch, Bash, Read, Write
 user-invocable: true
 metadata:
   openclaw:
@@ -11,6 +11,7 @@ metadata:
     requires:
       env:
         - EXA_API_KEY
+        - ELEVENLABS_API_KEY
     primaryEnv: EXA_API_KEY
     homepage: https://github.com/Must-be-Ash/my-skills
     repository: https://github.com/Must-be-Ash/my-skills
@@ -376,118 +377,61 @@ If fewer than 3 stories pass the quality filter: output "Not enough qualifying s
 
 ## Step 8: Audio Narration
 
-After displaying the text briefing, generate audio and play it. Always attempt ElevenLabs first (broadcast quality, ~$0.026/run). Fall back to macOS `say` if the paid call fails for any reason.
+### 8.1 — Write the narration script
 
----
-
-### 8.1 — Write the narration script (do this before any audio call)
-
-TV Anchorman style — CNN prime time. Two segments, each **≤140 words hard limit**.
+TV Anchorman style — CNN prime time. Two segments, each **≤140 words**.
 
 **Segment 1 — Cold open + top 3–4 stories:**
-- Open cold: *"Tonight on World Pulse — [punchy one-liner on biggest story]. Also: [tease 2], [tease 3]. Here's what you need to know."*
-- Story 1: 2–3 sentences with weight. Stories 2–3: 1–2 sentences each.
-- Transition: *"Don't go anywhere."* / *"Still ahead..."*
+- Open cold: *"Tonight on World Pulse — [punchy one-liner]. Also: [tease 2], [tease 3]. Here's what you need to know."*
+- Story 1: 2–3 sentences. Stories 2–3: 1–2 sentences each.
+- Transition: *"Don't go anywhere."*
 
 **Segment 2 — Stories 4–6 + close:**
-- Open: *"And we're back."*
-- Stories 4–6: 1–2 sentences each.
-- Close: *"That's your World Pulse. Stay curious — we'll see you next time."*
+- Open: *"And we're back."* → stories → *"That's your World Pulse. Stay curious."*
 
-**Script rules:** active voice, present tense, no markdown, no URLs, no handles. Spell out numbers ("three point eight percent"). Name outlets ("Reuters reports..." not "bbc.com"). Count words — trim to ≤140 if over.
+**Rules:** active voice, present tense, no markdown, no URLs, no handles. Spell out numbers. Count words — trim to ≤140.
 
 Store as `SEGMENT_1` and `SEGMENT_2`.
 
 ---
 
-### 8.2 — Check balance and pick network
-
-Call `mcp__agentcash__get_balance` and pick the network with funds:
-
-```
-NETWORK_PRIORITY order:
-1. "base"    — confirmed working, prefer if balance ≥ 0.03 USDC
-2. "solana"  — try if Base is insufficient (endpoint may accept it)
-3. no funds  — skip paid TTS, go straight to Step 8.4 (say fallback)
-```
-
-Set `CHOSEN_NETWORK` = first network with balance ≥ $0.03. If neither, go to Step 8.4 now.
-
----
-
-### 8.3 — Attempt ElevenLabs TTS (paid)
-
-**Endpoint:**
-- URL: `https://x402helper.xyz/v1/tools/text-to-speech`
-- `paymentProtocol`: `"x402"`
-- `paymentNetwork`: `CHOSEN_NETWORK` from Step 8.2
-- `maxAmount`: `0.02`
-- Body: `{"text": "..."}` — one segment, ≤140 words
-
-```python
-result1 = mcp__agentcash__fetch(
-    url="https://x402helper.xyz/v1/tools/text-to-speech",
-    method="POST",
-    body={"text": SEGMENT_1},
-    paymentNetwork=CHOSEN_NETWORK,
-    paymentProtocol="x402",
-    maxAmount=0.02
-)
-
-result2 = mcp__agentcash__fetch(
-    url="https://x402helper.xyz/v1/tools/text-to-speech",
-    method="POST",
-    body={"text": SEGMENT_2},
-    paymentNetwork=CHOSEN_NETWORK,
-    paymentProtocol="x402",
-    maxAmount=0.02
-)
-```
-
-```python
-import base64, datetime
-
-def extract_audio(result):
-    b64 = result.get('audio') or result.get('audio_base64')
-    return base64.b64decode(b64) if b64 else None
-
-audio1 = extract_audio(result1)
-audio2 = extract_audio(result2)
-```
-
-**If chosen network returns a payment/network rejection** (not a rate limit):
-- If `CHOSEN_NETWORK` was `"base"` and `"solana"` has balance ≥ $0.03: retry both calls with `paymentNetwork="solana"`.
-- Otherwise: go to Step 8.4 (say fallback).
-
-**If BOTH produced audio:** save and play:
-```python
-date = datetime.date.today().strftime('%Y%m%d')
-path = f"/Users/ashnouruzi/Downloads/world-pulse-{date}.mp3"
-with open(path, 'wb') as f:
-    f.write(audio1)
-    f.write(audio2)
-```
-`afplay "/Users/ashnouruzi/Downloads/world-pulse-$(date +%Y%m%d).mp3"`
-Confirm: `🎙 Audio saved: ~/Downloads/world-pulse-{YYYYMMDD}.mp3 (~120s, ~$0.026 USDC via {CHOSEN_NETWORK})`
-
-**If only one worked:** save it, play it, note the missing segment.
-
-**If both failed:** go to Step 8.4, no diagnosis needed.
-
----
-
-### 8.4 — Fallback: macOS say (free, zero setup)
-
-Only reach this if paid TTS failed or no balance on any network.
+### 8.2 — Generate audio via ElevenLabs API
 
 ```bash
+ELEVENLABS_KEY=$(grep "^ELEVENLABS_API_KEY" ~/.config/world-pulse/.env 2>/dev/null | cut -d'=' -f2)
 DATE=$(date +%Y%m%d)
-SCRIPT_FILE="/tmp/world-pulse-script-${DATE}.txt"
-OUTFILE="/Users/ashnouruzi/Downloads/world-pulse-${DATE}.aiff"
+VOICE_ID="21m00Tcm4TlvDq8ikWAM"  # Rachel — clear, professional
 
-# Write full narration (SEGMENT_1 + " " + SEGMENT_2) to $SCRIPT_FILE using Write tool, then:
-say -v Samantha -r 175 -o "${OUTFILE}" -f "${SCRIPT_FILE}"
-afplay "${OUTFILE}"
+if [ -n "$ELEVENLABS_KEY" ]; then
+  # Segment 1
+  curl -s "https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}" \
+    -H "xi-api-key: ${ELEVENLABS_KEY}" \
+    -H "Content-Type: application/json" \
+    -d "{\"text\": \"${SEGMENT_1}\", \"model_id\": \"eleven_turbo_v2_5\", \"voice_settings\": {\"stability\": 0.5, \"similarity_boost\": 0.75}}" \
+    --output /tmp/world-pulse-seg1-${DATE}.mp3
+
+  # Segment 2
+  curl -s "https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}" \
+    -H "xi-api-key: ${ELEVENLABS_KEY}" \
+    -H "Content-Type: application/json" \
+    -d "{\"text\": \"${SEGMENT_2}\", \"model_id\": \"eleven_turbo_v2_5\", \"voice_settings\": {\"stability\": 0.5, \"similarity_boost\": 0.75}}" \
+    --output /tmp/world-pulse-seg2-${DATE}.mp3
+
+  # Concatenate and save
+  cat /tmp/world-pulse-seg1-${DATE}.mp3 /tmp/world-pulse-seg2-${DATE}.mp3 \
+    > "/Users/ashnouruzi/Downloads/world-pulse-${DATE}.mp3"
+
+  afplay "/Users/ashnouruzi/Downloads/world-pulse-${DATE}.mp3"
+  echo "🎙 Audio saved: ~/Downloads/world-pulse-${DATE}.mp3"
+else
+  # Fallback: macOS say (free)
+  SCRIPT_FILE="/tmp/world-pulse-script-${DATE}.txt"
+  OUTFILE="/Users/ashnouruzi/Downloads/world-pulse-${DATE}.aiff"
+  # Write combined narration (SEGMENT_1 + " " + SEGMENT_2) to SCRIPT_FILE using Write tool, then:
+  say -v Samantha -r 175 -o "${OUTFILE}" -f "${SCRIPT_FILE}"
+  afplay "${OUTFILE}"
+  echo "🔊 Audio (fallback): ~/Downloads/world-pulse-${DATE}.aiff"
+fi
 ```
 
 Confirm: `🔊 Audio (fallback): ~/Downloads/world-pulse-{YYYYMMDD}.aiff`

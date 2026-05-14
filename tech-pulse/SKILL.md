@@ -3,7 +3,7 @@ name: tech-pulse
 version: "2.1.0"
 description: "Twitter-first tech intelligence — YC startup launches, funding signals, technique discoveries, ecosystem trends, and builder zeitgeist. Outputs a text briefing + 1–2 minute ElevenLabs audio narration saved to ~/Downloads/. What's getting built and funded, read aloud."
 argument-hint: 'tech-pulse, tech-pulse AI agents, tech-pulse knowledge graph, tech-pulse YC'
-allowed-tools: WebSearch, Bash, Read, Write, mcp__agentcash__fetch, mcp__agentcash__get_balance
+allowed-tools: WebSearch, Bash, Read, Write
 user-invocable: true
 metadata:
   openclaw:
@@ -12,6 +12,7 @@ metadata:
       env:
         - EXA_API_KEY
         - XAI_API_KEY
+        - ELEVENLABS_API_KEY
     primaryEnv: EXA_API_KEY
     homepage: https://github.com/Must-be-Ash/my-skills
     repository: https://github.com/Must-be-Ash/my-skills
@@ -251,49 +252,43 @@ X ({N} posts, top: @{handle} {N} likes) | Exa ({N} articles) | HN ({N} stories) 
 
 Rules: active voice, present tense, no URLs, no @handles, no markdown, spell out numbers.
 
-### 7.2 — Check balance and pick network
-
-Call `mcp__agentcash__get_balance`. Pick `CHOSEN_NETWORK`:
-1. `"base"` if balance ≥ $0.03
-2. `"solana"` if Base is insufficient
-3. No funds → go to Step 7.4
-
-### 7.3 — Attempt ElevenLabs TTS (paid)
-
-- URL: `https://x402helper.xyz/v1/tools/text-to-speech`
-- `paymentNetwork`: `CHOSEN_NETWORK` (Base or Solana only — never Tempo)
-- `paymentProtocol`: `"x402"`, `maxAmount`: `0.02`
-
-```python
-result1 = mcp__agentcash__fetch(
-    url="https://x402helper.xyz/v1/tools/text-to-speech",
-    method="POST",
-    body={"text": SEGMENT_1},
-    paymentNetwork=CHOSEN_NETWORK,
-    paymentProtocol="x402",
-    maxAmount=0.02
-)
-result2 = mcp__agentcash__fetch(
-    url="https://x402helper.xyz/v1/tools/text-to-speech",
-    method="POST",
-    body={"text": SEGMENT_2},
-    paymentNetwork=CHOSEN_NETWORK,
-    paymentProtocol="x402",
-    maxAmount=0.02
-)
-```
-
-If both succeed, concatenate `audio`/`audio_base64` bytes and save to `~/Downloads/tech-pulse-{YYYYMMDD}.mp3`. Play with `afplay`.
-
-If CHOSEN_NETWORK payment fails: retry with other network if it has balance. If both fail: go to Step 7.4, no diagnosis.
-
-### 7.4 — Fallback: macOS say (free)
-
-Write full narration to `/tmp/tech-pulse-script-{DATE}.txt` using Write tool, then:
+### 7.2 — Generate audio via ElevenLabs API
 
 ```bash
-say -v Samantha -r 175 -o "/Users/ashnouruzi/Downloads/tech-pulse-$(date +%Y%m%d).aiff" -f "/tmp/tech-pulse-script-$(date +%Y%m%d).txt"
-afplay "/Users/ashnouruzi/Downloads/tech-pulse-$(date +%Y%m%d).aiff"
+ELEVENLABS_KEY=$(grep "^ELEVENLABS_API_KEY" ~/.config/tech-pulse/.env 2>/dev/null | cut -d'=' -f2)
+DATE=$(date +%Y%m%d)
+VOICE_ID="21m00Tcm4TlvDq8ikWAM"  # Rachel — professional, clear
+
+if [ -n "$ELEVENLABS_KEY" ]; then
+  # Segment 1
+  curl -s "https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}" \
+    -H "xi-api-key: ${ELEVENLABS_KEY}" \
+    -H "Content-Type: application/json" \
+    -d "{\"text\": \"${SEGMENT_1}\", \"model_id\": \"eleven_turbo_v2_5\", \"voice_settings\": {\"stability\": 0.5, \"similarity_boost\": 0.75}}" \
+    --output /tmp/tech-pulse-seg1-${DATE}.mp3
+
+  # Segment 2
+  curl -s "https://api.elevenlabs.io/v1/text-to-speech/${VOICE_ID}" \
+    -H "xi-api-key: ${ELEVENLABS_KEY}" \
+    -H "Content-Type: application/json" \
+    -d "{\"text\": \"${SEGMENT_2}\", \"model_id\": \"eleven_turbo_v2_5\", \"voice_settings\": {\"stability\": 0.5, \"similarity_boost\": 0.75}}" \
+    --output /tmp/tech-pulse-seg2-${DATE}.mp3
+
+  # Concatenate and save
+  cat /tmp/tech-pulse-seg1-${DATE}.mp3 /tmp/tech-pulse-seg2-${DATE}.mp3 \
+    > "/Users/ashnouruzi/Downloads/tech-pulse-${DATE}.mp3"
+
+  afplay "/Users/ashnouruzi/Downloads/tech-pulse-${DATE}.mp3"
+  echo "🎙 Audio saved: ~/Downloads/tech-pulse-${DATE}.mp3"
+else
+  # Fallback: macOS say
+  SCRIPT_FILE="/tmp/tech-pulse-script-${DATE}.txt"
+  OUTFILE="/Users/ashnouruzi/Downloads/tech-pulse-${DATE}.aiff"
+  # Write combined narration to SCRIPT_FILE using Write tool, then:
+  say -v Samantha -r 175 -o "${OUTFILE}" -f "${SCRIPT_FILE}"
+  afplay "${OUTFILE}"
+  echo "🔊 Audio (fallback): ~/Downloads/tech-pulse-${DATE}.aiff"
+fi
 ```
 
 ---
