@@ -4,12 +4,12 @@ Claude Code skills by [@Must-be-Ash](https://github.com/Must-be-Ash).
 
 ## Skills
 
-| Skill | Command | What it does | Needs API keys? |
+| Skill | Command | What it does | Required keys |
 |---|---|---|---|
-| 🔧 **tools-pulse** | `/tools-pulse` | New open-source tools, MCPs, Claude Code skills ⭐, CLIs, GitHub repos | X/Twitter auth recommended |
-| 📡 **tech-pulse** | `/tech-pulse` | Weekly builder Zeitgeist — trending tools, YC launches, funding. Audio briefing. | X/Twitter auth recommended |
-| 🌍 **world-pulse** | `/world-pulse` | Science, space, health breakthroughs + economy. No politics. Audio briefing. | EXA_API_KEY optional |
-| 📰 **headlines** | `/headlines` | Global TV-style news from BBC, Reuters, FT, NYT, AP. Free, no keys needed. | None required |
+| 🔧 **tools-pulse** | `/tools-pulse` | New open-source tools, MCPs, Claude Code skills ⭐, CLIs, GitHub repos | `EXA_API_KEY` + `XAI_API_KEY` |
+| 📡 **tech-pulse** | `/tech-pulse` | Weekly builder Zeitgeist — trending tools, YC launches, funding. Audio briefing. | `EXA_API_KEY` + `XAI_API_KEY` |
+| 🌍 **world-pulse** | `/world-pulse` | Science, space, health breakthroughs + economy. No politics. Audio briefing. | `EXA_API_KEY` |
+| 📰 **headlines** | `/headlines` | Global TV-style news from BBC, Reuters, FT, NYT, AP. Free, no keys needed. | None |
 
 ## Install
 
@@ -34,37 +34,28 @@ Restart Claude Code to pick up the new skills.
 
 ## API Key Setup
 
-### tools-pulse + tech-pulse — X/Twitter needed for best results
+### tools-pulse + tech-pulse
 
-Create `~/.config/tools-pulse/.env` (or `~/.config/tech-pulse/.env`):
+Create `~/.config/tools-pulse/.env` (and `~/.config/tech-pulse/.env`):
 
 ```bash
-# X/Twitter — pick one:
-AUTH_TOKEN=xxx   # From x.com cookies (F12 → Application → Cookies → auth_token)
-CT0=xxx          # Required alongside AUTH_TOKEN
-# OR easier:
-XAI_API_KEY=xxx  # From console.x.ai — no browser cookies needed
-
-# Web search (recommended — 1,000 free searches/month at exa.ai):
-EXA_API_KEY=xxx
-
-# Optional:
-GITHUB_TOKEN=xxx    # Better GitHub API rate limits
-BRAVE_API_KEY=xxx   # Alternative web search
+XAI_API_KEY=xxx   # From console.x.ai — powers Twitter/X search
+EXA_API_KEY=xxx   # From exa.ai — 1,000 free searches/month
 ```
 
-### world-pulse + headlines — minimal or no setup
+### world-pulse
+
+Create `~/.config/world-pulse/.env`:
 
 ```bash
-# Optional — both skills work without this via RSS feeds:
-EXA_API_KEY=xxx
+EXA_API_KEY=xxx   # From exa.ai — 1,000 free searches/month
 ```
 
 `world-pulse` audio uses ElevenLabs (~$0.026/run via agentcash wallet). Falls back to macOS `say` (free) if no wallet balance.
 
-### Already have last30days-crypto installed?
+### headlines
 
-No extra setup needed — skills automatically read from `~/.config/last30days-crypto/.env` as a fallback.
+No setup needed — uses free RSS feeds from BBC, Reuters, NYT, FT, Guardian.
 
 ## Privacy
 
